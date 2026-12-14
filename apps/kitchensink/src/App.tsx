@@ -11,6 +11,7 @@ function App() {
         elsst: true,
         narcis: true,
         dansCollectionsSsh: true,
+        autoSuggest: true,
       },
       geo: {
         geonames: true,

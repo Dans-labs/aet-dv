@@ -8,6 +8,8 @@ import Chip from "@mui/material/Chip";
 import InputAdornment from "@mui/material/InputAdornment";
 import LaunchIcon from "@mui/icons-material/Launch";
 import ErrorIcon from "@mui/icons-material/Error";
+import InfoIcon from "@mui/icons-material/Info";
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 
 type Value = {
   label: string;
@@ -20,6 +22,7 @@ type Value = {
   id?: string;
   url?: string;
   warning?: boolean;
+  source?: "dataverse" | "autoSuggest";
 };
 
 export default function AutocompleteAPIField({
@@ -194,7 +197,7 @@ function InfoLink({link, chip}: {
   );
 };
 
-function InfoChip({option, getItemProps, index}: {
+export function InfoChip({option, getItemProps, index}: {
   option: Value;
   getItemProps: any;
   index: number;
@@ -215,6 +218,24 @@ function InfoChip({option, getItemProps, index}: {
         >
           <Tooltip title="Incomplete keyword in Dataverse. Recommended to replace it.">
             <ErrorIcon color="warning" />
+          </Tooltip>
+        </InputAdornment>
+        : (option.source === "dataverse") ?
+        <InputAdornment
+          position="start"
+          sx={{ ml: 1.5, mr: 0.5, zIndex: 1 }}
+        >
+          <Tooltip title="Keyword already in Dataverse">
+            <InfoIcon color="success" />
+          </Tooltip>
+        </InputAdornment>
+        : (option.source === "autoSuggest") ?
+        <InputAdornment
+          position="start"
+          sx={{ ml: 1.5, mr: 0.5, zIndex: 1 }}
+        >
+          <Tooltip title="Auto-suggested keyword">
+            <AutoAwesomeIcon color="primary" />
           </Tooltip>
         </InputAdornment>
         : (option.value && option.value.startsWith("http")) ?

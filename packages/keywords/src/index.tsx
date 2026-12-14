@@ -1,10 +1,11 @@
-import { getFields, setAllFields, setField, type KeywordSource, type Keyword } from "./slice";
+import { getFields, setField, hydrate, getInitialized, type KeywordSource, type Keyword } from "./slice";
 import { useDebounce } from "use-debounce";
 import { useEffect, useState } from "react";
 import { useFetchDatastationsTermQuery } from "./api/datastationsVocabs";
 import { useFetchGeonamesFreeTextQuery } from "./api/geonames";
+import { useGenerateKeywordsQuery } from "./api/autoSuggest";
 import { useFetchWikidataQuery } from "./api/wikidata";
-import { useFetchDataverseKeywordsQuery } from "./api/dataverse";
+import { useFetchDataverseQuery } from "./api/dataverse";
 import { AutocompleteAPIField } from "@aet-dv/inputs";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -16,6 +17,10 @@ import { vocabMap, keywordFormatter } from "./helpers";
 import { useStoreHooks } from "@aet-dv/shared-store";
 import type { KeywordState } from "./slice";
 import { useSubmitDataMutation } from "@aet-dv/dataverse";
+import Stack from "@mui/material/Stack";
+import ErrorIcon from "@mui/icons-material/Error";
+import InfoIcon from "@mui/icons-material/Info";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 
 type DatastationTypes = "elsst" | "narcis" | "dansCollectionsSsh" | "gettyAat";
 
@@ -29,6 +34,7 @@ export function KeywordFields({ config }: {
     narcis?: boolean;
     dansCollectionsSsh?: boolean;
     gettyAat?: boolean;
+    autoSuggest?: boolean;
   };
 }) {
   const { useAppDispatch, useAppSelector } = useStoreHooks<KeywordState>();
@@ -36,7 +42,6 @@ export function KeywordFields({ config }: {
   const keywords = useAppSelector(getFields());
   const [ submitDirectData, { isLoading: submitLoading, isSuccess: submitSuccess, isError: submitError, error: submitErrorMessage } ] = useSubmitDataMutation();
   const { apiToken, doi } = useApiToken();
-  const { data: dataverseKeywords, isLoading: isLoadingDataverseKeywords } = useFetchDataverseKeywordsQuery({ doi: doi, apiToken: apiToken });
 
   const onSave = (field: KeywordSource, data: Keyword[] ) => {
     dispatch(setField({
@@ -45,20 +50,49 @@ export function KeywordFields({ config }: {
     }));
   };
 
+  const initialized = useAppSelector(getInitialized);
+  const autoSuggestDone = !config.autoSuggest || initialized.autoSuggest;
+
+  // Skip only when BOTH are done, because auto-suggest needs dv.content
+  const { data: dv, isLoading: isLoadingDataverseDataset } = useFetchDataverseQuery(
+    { doi, apiToken },
+    { skip: initialized.dataverse && autoSuggestDone }
+  );
+
+  const { data: suggested, isLoading: isLoadingAutoSuggestedKeywords } = useGenerateKeywordsQuery(
+    {
+      title: dv?.content?.title ?? "",
+      subtitle: dv?.content?.subtitle ?? "",
+      description: dv?.content?.description ?? "",
+    },
+    { skip: autoSuggestDone || !dv?.content?.title }
+  );
+
   useEffect(() => {
-    if (dataverseKeywords && !isLoadingDataverseKeywords) {
-      dispatch(setAllFields({ data: dataverseKeywords }));
+    if (dv?.keywords && !initialized.dataverse) {
+      dispatch(hydrate({ source: "dataverse", data: dv.keywords }));
     }
-  }, [dataverseKeywords, isLoadingDataverseKeywords]);
+  }, [dv, initialized.dataverse]);
+
+  useEffect(() => {
+    if (suggested && !initialized.autoSuggest) {
+      dispatch(hydrate({ source: "autoSuggest", data: suggested }));
+    }
+  }, [suggested, initialized.autoSuggest]);
 
   return (
     <BoxWrap>
       <TabHeader
         title="Keywords"
-        subtitle="Add keywords from different sources to your dataset. Keywords can be used to find datasets in the Dataverse search engine."
+        subtitle={`Add keywords from different sources to your dataset.`}
       />
+      <Stack direction={{xs: "column", sm: "row"}} spacing={{ xs: 0, sm: 2, md: 3 }} mb={2} mt={-1}>
+        <Stack direction="row" spacing={1} alignItems="center"><InfoIcon color="success" /><Typography variant="body2">Present in Dataverse</Typography></Stack>
+        <Stack direction="row" spacing={1} alignItems="center"><ErrorIcon color="warning" /><Typography variant="body2">Incomplete in Dataverse</Typography></Stack>
+        {config.autoSuggest && <Stack direction="row" spacing={1} alignItems="center"><AutoAwesomeIcon color="primary" /><Typography variant="body2">Auto-suggested keyword</Typography></Stack>}
+      </Stack>
       <Box sx={{position: 'relative'}}>
-        {isLoadingDataverseKeywords ? (
+        {isLoadingDataverseDataset || isLoadingAutoSuggestedKeywords ? (
           <Box sx={{ 
             position: 'absolute', 
             top: 0, 
@@ -71,7 +105,10 @@ export function KeywordFields({ config }: {
             alignItems: 'center',
             zIndex: 10,
            }}>
-            <Typography>Loading keywords from Dataverse...</Typography>
+            <Typography>
+              {isLoadingDataverseDataset && "Loading keywords from Dataverse..."}
+              {isLoadingAutoSuggestedKeywords && "Loading auto-suggested keywords..."}
+            </Typography>
           </Box>
         ) : null}
         {config.wikidata && (

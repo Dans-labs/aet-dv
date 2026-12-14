@@ -12,6 +12,7 @@
     "@aet-dv/layout": "workspace:*",
     "@aet-dv/shared-store": "workspace:*",
     "@aet-dv/wrapper": "workspace:*",
+    "@mui/icons-material": "^7.1.0",
     "@mui/material": "^7.1.0",
     "@reduxjs/toolkit": "^2.8.2",
     "react": "^19.1.0",

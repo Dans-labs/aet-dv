@@ -25,22 +25,22 @@ const vocabMap: Record<Datastations, string> = {
 export const vocabInfo: Record<Datastations, VocabTypeEntry> = {
   elsst: {
     name: "ELSST",
-    description: "The European Language for Subject-Specific Thesauri (ELSST) is a multilingual thesaurus for subject indexing and retrieval of scientific information in Europe.",
+    description: "The European Language for Subject-Specific Thesauri",
     url: "https://vocabs.datastations.nl/ELSST_R3/en",
   },
   narcis: {
     name: "NARCIS",
-    description: "NARCIS is the Dutch national portal for research information, providing access to datasets and publications.",
+    description: "Classification of Scientific Disciplines",
     url: "https://vocabs.datastations.nl/NARCIS/en",
   },
   dansCollectionsSsh: {
     name: "DANS Collections SSH",
-    description: "DANS Collections SSH is a controlled vocabulary maintained by DANS for indexing and retrieving datasets within the DANS repository.",
+    description: "DANS Social Sciences and Humanities thesaurus",
     url: "https://vocabularies.dans.knaw.nl/collections/ssh",
   },
   gettyAat: {
     name: "Getty AAT",
-    description: "The Getty Art & Architecture Thesaurus (AAT) is a structured vocabulary for describing art, architecture, and material culture.",
+    description: "The Getty Art & Architecture Thesaurus",
     url: "https://vocabs.datastations.nl/AATC/en",
     alternativeNames: ["AAT", "Art and Architecture Thesaurus"],
   },

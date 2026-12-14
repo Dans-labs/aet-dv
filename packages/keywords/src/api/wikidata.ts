@@ -2,7 +2,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export const vocabInfo = {
   name: "Wikidata",
-  description: "Wikidata is a free and open knowledge base that can be read and edited by both humans and machines. It acts as a central storage for the structured data of its Wikimedia sister projects including Wikipedia, Wikivoyage, Wikisource, and others.",
+  description: "Wikidata acts as a central storage for the structured data of the Wikimedia projects.",
   url: "https://www.wikidata.org/",
   apiUrl: "https://www.wikidata.org/w/api.php",
 }

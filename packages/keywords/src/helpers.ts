@@ -85,6 +85,7 @@ export function reverseKeywordFormatter(fields: KeywordField[]): KeywordsFormSta
         value: field.keywordTermURI?.hasOwnProperty("value") ? field.keywordTermURI.value : field.keywordVocabularyURI.value,
         // if not all values are present from DV, set a warning
         warning: !(field.keywordValue?.value && field.keywordTermURI?.value && field.keywordVocabulary?.value && field.keywordVocabularyURI?.value),
+        source: "dataverse",
       });
     }
   });

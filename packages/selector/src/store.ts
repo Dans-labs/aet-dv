@@ -42,7 +42,7 @@ const featureConfig: Record<string, FeatureConfig> = {
     module: () => import("@aet-dv/keywords"),
     exports: {
       reducer: "keywordsReducer",
-      apis: ["datastationsApi", "wikidataApi"]
+      apis: ["datastationsApi", "wikidataApi", "autoSuggestApi"]
     },
     reducerKey: "keywords"
   },

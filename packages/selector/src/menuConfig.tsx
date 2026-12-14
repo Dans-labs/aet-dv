@@ -24,7 +24,7 @@ const DataAccessProtocolForm = lazy(() =>
 );
 
 export type MenuKey = 'swh' | 'fileUpload' | 'keywords' | 'geo' | 'dap';
-export type KeywordsMenuKey = 'wikidata' | 'geonames' | 'elsst' | 'narcis' | 'dansCollectionsSsh' | 'gettyAat';
+export type KeywordsMenuKey = 'wikidata' | 'geonames' | 'elsst' | 'narcis' | 'dansCollectionsSsh' | 'gettyAat' | 'autoSuggest';
 
 export type MenuItemConfig = {
   key: MenuKey;

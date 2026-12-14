@@ -37,6 +37,12 @@ export interface KeywordField {
   };
 }
 
+interface DataverseContent {
+  title: string;
+  subtitle: string;
+  description: string;
+}
+
 const extractKeywords = (
   response: DataverseResponse | undefined
 ): KeywordsFormState | undefined => {
@@ -49,8 +55,28 @@ const extractKeywords = (
     : undefined;
 };
 
-export const useFetchDataverseKeywordsQuery = (args: { apiToken: string | null; doi: string | null }) => {
-  const result = useFetchDatasetQuery(args);
-  const data = useMemo(() => extractKeywords(result.data), [result.data]);
-  return { ...result, data };
+const extractContent = (
+  response: DataverseResponse | undefined
+): DataverseContent | undefined => {
+  const titleField = response?.data?.latestVersion.metadataBlocks.citation.fields.find(
+    (field) => field.typeName === "title"
+  );
+  const subTitleField = response?.data?.latestVersion.metadataBlocks.citation.fields.find(
+    (field) => field.typeName === "subtitle"
+  );
+  const descriptionField = response?.data?.latestVersion.metadataBlocks.citation.fields.find(
+    (field) => field.typeName === "dsDescription"
+  );
+  return {
+    title: typeof titleField?.value === "string" ? titleField.value : "",
+    subtitle: typeof subTitleField?.value === "string" ? subTitleField.value : "",
+    description: descriptionField?.value.map((field: any) => field.dsDescriptionValue.value).join(" ") ?? ""
+  };
+};
+
+export const useFetchDataverseQuery = (args: { apiToken: string | null; doi: string | null }, { skip }: { skip?: boolean }) => {
+  const result = useFetchDatasetQuery(args, { skip });
+  const keywords = useMemo(() => extractKeywords(result.data), [result.data]);
+  const content = useMemo(() => extractContent(result.data), [result.data]);
+  return { ...result, data: { keywords, content } };
 };

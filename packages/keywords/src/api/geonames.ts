@@ -18,7 +18,7 @@ export type GeonamesResponse = {
 
 export const vocabInfo: VocabTypeEntry = {
   name: "Geonames",
-  description: "Geonames is a geographical database available and accessible through various web services, containing over eleven million placenames.",
+  description: "Geonames is a geographical database",
   url: "https://www.geonames.org/",
   apiUrl: "https://secure.geonames.org/",
 }
