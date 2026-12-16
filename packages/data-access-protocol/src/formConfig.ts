@@ -26,7 +26,7 @@ export const dapFields: Record<string, FieldConfig> = {
   doi: text('DOI of datasets', true),
   dataManagementPlanLink: text('Data management plan link'),
   header2: header('Data Reuse Restrictions'),
-  dataReuseOtherPurposes: radio('Allowed for non-research purposes?'),
+  dataReuseOtherPurposes: radio('Allowed for non-research purposes?'), // yes/no/it depends. Additional textbox 'please elaborate' appears if 'it depends' is selected
   dataReuseStudents: radio('Allowed for students?'),
   dataReuseTeaching: radio('Allowed for teaching?'),
   dataReuseLimitedOrgInd: radio('Restricted to specific organisations/individuals?'),
@@ -35,7 +35,7 @@ export const dapFields: Record<string, FieldConfig> = {
   dataReuseMotivationReq: radio(
     'Written motivation required?',
     [{ label: 'Yes', value: 'yes', toggleTextField: true }, { label: 'No', value: 'no' }],
-    'Expected content of motivation letter',
+    'Expected content of motivation letter', // textbox appears if 'yes' is selected
   ),
   dataReusePeriod: text('Validity period'),
   dataReuseOther: text('Other agreements required'),
